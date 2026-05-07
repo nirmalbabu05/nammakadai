@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Namma Kadai | The Ultimate Culinary Destination</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+
+    <style>
+        /* --- GRAND LIGHT THEME & 240Hz HARDWARE ACCELERATION --- */
+        :root {
+            --bg-pure: #FFFFFF;
+            --text-dark: #111111;
+            --text-gray: #666666;
+            --brand-orange: #FF4A00;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { 
+            background-color: var(--bg-pure); color: var(--text-dark); 
+            font-family: 'Outfit', sans-serif; overflow-x: hidden; 
+            -webkit-font-smoothing: antialiased; 
+        }
+
+        /* --- COLORFUL BUBBLES --- */
+        .bubble-container {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1; pointer-events: none; overflow: hidden; background: var(--bg-pure);
+        }
+        .bubble {
+            position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.5;
+            will-change: transform; transform: translateZ(0); 
+            animation: floatBubble 20s infinite alternate cubic-bezier(0.45, 0.05, 0.55, 0.95);
+        }
+        .bubble-1 { width: 50vw; height: 50vw; background: #FF9A9E; top: -10%; left: -10%; }
+        .bubble-2 { width: 40vw; height: 40vw; background: #FECFEF; bottom: -10%; right: -10%; animation-delay: -5s; }
+        .bubble-3 { width: 45vw; height: 45vw; background: #A1C4FD; top: 40%; left: 30%; animation-delay: -10s; }
+        .bubble-4 { width: 35vw; height: 35vw; background: #FFECD2; top: 10%; right: 20%; animation-delay: -15s; }
+
+        @keyframes floatBubble {
+            0% { transform: translate3d(0, 0, 0) scale(1); }
+            50% { transform: translate3d(5vw, 5vh, 0) scale(1.1); }
+            100% { transform: translate3d(10vw, -10vh, 0) scale(1.2); }
+        }
+
+        /* --- FLOATING SHADOW ANIMATION --- */
+        @keyframes floatMainImage {
+            0% { transform: translate3d(0, 0, 0); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+            50% { transform: translate3d(0, -20px, 0); box-shadow: 0 40px 60px rgba(255, 74, 0, 0.15); }
+            100% { transform: translate3d(0, 0, 0); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+        }
+
+        /* 🟢 BUTTON FLOATING ANIMATION 🟢 */
+        @keyframes floatOrderBtn {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+            100% { transform: translateY(0); }
+        }
+
+        /* --- HEADER --- */
+        header {
+            position: fixed; top: 0; width: 100%; padding: 20px 5vw; display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            z-index: 1000; border-bottom: 1px solid rgba(0,0,0,0.05); box-shadow: 0 4px 30px rgba(0,0,0,0.03); transform: translateZ(0);
+        }
+        .brand { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 800; color: var(--brand-orange); letter-spacing: -1px; }
+        
+        .nav-links { display: flex; gap: 40px; list-style: none; align-items: center; }
+        .nav-links li { position: relative; }
+        .nav-links a { color: var(--text-dark); text-decoration: none; font-size: 1.1rem; font-weight: 600; padding: 10px 0; display: flex; align-items: center; gap: 8px; transition: 0.3s; }
+        .nav-links a:hover { color: var(--brand-orange); }
+
+        .dropdown-menu {
+            position: absolute; top: 100%; left: 0; min-width: 280px; background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px); box-shadow: 0 15px 35px rgba(0,0,0,0.1); border-radius: 15px;
+            padding: 15px 0; opacity: 0; visibility: hidden; transform: translateY(15px); transition: all 0.3s ease; border: 1px solid rgba(0,0,0,0.05);
+        }
+        .nav-links li:hover .dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+        .dropdown-menu a { padding: 12px 25px; font-size: 1rem; border-left: 3px solid transparent; }
+        .dropdown-menu a:hover { background: rgba(255, 74, 0, 0.05); color: var(--brand-orange); border-left: 3px solid var(--brand-orange); }
+
+        .book-btn { background: var(--text-dark); color: #fff; border: none; padding: 12px 30px; border-radius: 50px; font-weight: 600; font-family: 'Outfit'; font-size: 1.1rem; cursor: pointer; transition: 0.3s; text-transform: uppercase; }
+        .book-btn:hover { background: var(--brand-orange); transform: translateY(-3px); box-shadow: 0 15px 25px rgba(255, 74, 0, 0.3); }
+
+        /* --- HERO --- */
+        .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 5vw; position: relative; z-index: 1; }
+        .hero-title { font-family: 'Playfair Display', serif; font-size: clamp(4rem, 9vw, 8rem); line-height: 1; margin-bottom: 30px; letter-spacing: -2px; }
+        .hero-title .italic { font-style: italic; color: var(--brand-orange); }
+        .hero-sub { font-size: 1.4rem; color: var(--text-gray); max-width: 700px; line-height: 1.6; }
+
+        /* --- MARQUEE --- */
+        .marquee-wrapper { width: 100%; overflow: hidden; background: var(--text-dark); color: #fff; padding: 30px 0; display: flex; white-space: nowrap; position: relative; z-index: 1; transform: translateZ(0); }
+        .marquee-content { display: flex; animation: marquee 20s linear infinite; font-family: 'Playfair Display', serif; font-size: 2.5rem; font-style: italic; letter-spacing: 2px; }
+        .marquee-content span { padding: 0 40px; }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        /* --- ABOUT --- */
+        .about-section { padding: 15vh 8vw; position: relative; z-index: 1; display: flex; align-items: center; gap: 8vw; }
+        .about-text { flex: 1; }
+        .about-text h2 { font-family: 'Playfair Display', serif; font-size: 4rem; margin-bottom: 30px; line-height: 1.1;}
+        .about-text p { font-size: 1.3rem; color: var(--text-gray); line-height: 1.8; margin-bottom: 20px; }
+        .about-img { flex: 1; border-radius: 20px; height: 500px; }
+        .about-img img { width: 100%; height: 100%; object-fit: cover; border-radius: 20px; animation: floatMainImage 8s ease-in-out infinite; will-change: transform; }
+
+        /* --- BOOKINGS OVERVIEW --- */
+        .bookings-overview { padding: 5vh 8vw 15vh 8vw; position: relative; z-index: 1; }
+        .section-title-center { text-align: center; font-family: 'Playfair Display', serif; font-size: 4.5rem; margin-bottom: 8vh; color: var(--text-dark); }
+        
+        .booking-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; }
+        .booking-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.6) 100%); 
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.9); padding: 50px 40px; border-radius: 30px;
+            text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.04); transition: all 0.4s ease; cursor: pointer; text-decoration: none; color: var(--text-dark); display: flex; flex-direction: column; align-items: center; position: relative; overflow: hidden; will-change: transform;
+        }
+        .booking-card:hover { transform: translateY(-15px) scale(1.02); box-shadow: 0 30px 60px rgba(255, 74, 0, 0.15); border-color: rgba(255, 74, 0, 0.4); background: #ffffff; }
+        
+        .b-icon { font-size: 3.8rem; color: var(--brand-orange); margin-bottom: 25px; transition: 0.4s; position: relative; z-index: 1;}
+        .booking-card:hover .b-icon { transform: scale(1.15) translateY(-10px); }
+        .b-title { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 700; margin-bottom: 15px; position: relative; z-index: 1;}
+        .b-desc { font-size: 1.15rem; color: var(--text-gray); line-height: 1.6; margin-bottom: 35px; position: relative; z-index: 1;}
+        .b-action { margin-top: auto; padding: 12px 35px; border-radius: 50px; background: var(--text-dark); color: #fff; font-weight: 700; font-size: 1.1rem; transition: 0.3s; display: inline-flex; align-items: center; gap: 10px; position: relative; z-index: 1;}
+        .booking-card:hover .b-action { background: var(--brand-orange); transform: scale(1.05); }
+
+        /* ========================================================================= */
+        /* --- TARGETED ANTIQUE PAPER MENU UPDATE --- */
+        /* ========================================================================= */
+        
+        .menu-container { padding: 5vh 5vw 30vh 5vw; position: relative; z-index: 1; max-width: 1600px; margin: 0 auto; }
+        .main-menu-title { text-align: center; font-family: 'Playfair Display', serif; font-size: 4.5rem; margin-bottom: 15vh; }
+
+        .category-row { display: flex; align-items: stretch; gap: 6vw; margin-bottom: 20vh; }
+        .category-row.reverse { flex-direction: row-reverse; }
+
+        .cat-image-side { flex: 1; position: sticky; top: 130px; height: fit-content; align-self: flex-start; }
+        .cat-image-side h2 { font-family: 'Playfair Display', serif; font-size: 4.5rem; color: var(--text-dark); line-height: 1; margin-bottom: 30px;}
+        .cat-image-side img { 
+            width: 100%; max-height: calc(100vh - 160px); object-fit: cover; border-radius: 20px;
+            animation: floatMainImage 6s ease-in-out infinite alternate; will-change: transform;
+        }
+
+        #cat-crunchy .cat-image-side img { animation-delay: -2s; animation-duration: 7s; }
+        #cat-street .cat-image-side img { animation-delay: -4s; animation-duration: 6.5s; }
+        #cat-sweets .cat-image-side img { animation-delay: -1s; animation-duration: 7.5s; }
+
+        /* CATEGORY ORDER BUTTON WRAPPER */
+        .cat-order-wrapper { margin-top: 35px; display: flex; justify-content: center; animation: floatOrderBtn 3s ease-in-out infinite alternate; }
+        .cat-order-btn {
+            background: linear-gradient(45deg, var(--brand-orange), #FF8C00); color: #fff; border: none; padding: 16px 45px;
+            border-radius: 50px; font-family: 'Outfit', sans-serif; font-size: 1.2rem; font-weight: 800; text-transform: uppercase;
+            letter-spacing: 1.5px; cursor: pointer; box-shadow: 0 10px 25px rgba(255, 74, 0, 0.35); transition: all 0.3s ease;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .cat-order-btn:hover { transform: scale(1.05); box-shadow: 0 15px 35px rgba(255, 74, 0, 0.55); }
+
+        /* ANTIQUE PAPER BACKGROUND FOR ITEMS CATEGORY */
+        .cat-items-side { 
+            flex: 1.2; display: flex; flex-direction: column; gap: 5px; 
+            background-color: #FAF4E8; 
+            background-image: url('https://www.transparenttextures.com/patterns/parchment.png');
+            padding: 40px; border-radius: 20px; box-shadow: 15px 20px 50px rgba(0,0,0,0.08); border: 1px solid #E6D5B8;
+        }
+
+        /* The Menu Item inside the Antique Paper */
+        .food-row {
+            display: flex; align-items: center; border-radius: 15px; padding: 15px; background: transparent; 
+            border-bottom: 1px dashed rgba(139, 69, 19, 0.2); transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            position: relative; overflow: visible; opacity: 1;
+        }
+        .food-row:last-child { border-bottom: none; }
+        .food-row:hover { background: rgba(255, 255, 255, 0.6); transform: translateX(10px); border-bottom-color: transparent; box-shadow: 5px 5px 20px rgba(0,0,0,0.03); }
+
+        .plate-wrapper {
+            width: 75px; height: 75px; border-radius: 50%; overflow: hidden; flex-shrink: 0; 
+            border: 3px solid #fff; margin-right: 25px; box-shadow: 5px 8px 15px rgba(0,0,0,0.1); z-index: 2; transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .plate-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+        .food-row:hover .plate-wrapper { transform: rotate(45deg) scale(1.1); box-shadow: 8px 12px 20px rgba(0,0,0,0.15); }
+
+        .food-details { flex: 1; display: flex; justify-content: space-between; align-items: center; }
+        
+        /* Antique Text Styling for Items */
+        .food-name { 
+            font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; 
+            color: #4A3022; /* Sepia/Brown ink color */
+            transition: 0.3s; line-height: 1.2; 
+        }
+        
+        .food-price-add { display: flex; align-items: center; gap: 20px; }
+        
+        /* Modern badge kept for contrast */
+        .food-price { 
+            background: linear-gradient(45deg, #FF4A00, #FF8C00); color: #fff; padding: 6px 18px; 
+            border-radius: 50px; font-size: 1.1rem; font-weight: 800; box-shadow: 0 4px 12px rgba(255, 74, 0, 0.25); letter-spacing: 0.5px;
+        }
+
+        .info-action {
+            width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 2px solid #E6D5B8;
+            display: flex; justify-content: center; align-items: center; font-size: 1rem; cursor: pointer; transition: 0.3s; color: #888; box-shadow: 0 4px 10px rgba(0,0,0,0.05); flex-shrink: 0;
+        }
+        .food-row:hover .info-action { border-color: var(--brand-orange); color: var(--brand-orange); background: rgba(255, 74, 0, 0.05); }
+        .info-action:hover { background: var(--brand-orange) !important; color: #fff !important; transform: scale(1.1); }
+
+        /* --- NEW: LIVE CUSTOMER REVIEWS SECTION --- */
+        .reviews-section { padding: 5vh 8vw 10vh 8vw; position: relative; z-index: 1; }
+        .reviews-container { display: flex; gap: 4vw; max-width: 1400px; margin: 0 auto; align-items: flex-start; }
+        
+        .review-form-box {
+            flex: 1; background: rgba(255,255,255,0.8); backdrop-filter: blur(20px); border: 1px solid rgba(0,0,0,0.05);
+            padding: 40px; border-radius: 20px; box-shadow: 0 15px 40px rgba(0,0,0,0.05); position: sticky; top: 120px;
+        }
+        .review-form-box h3 { font-family: 'Playfair Display', serif; font-size: 2.2rem; margin-bottom: 20px; color: var(--text-dark); }
+        
+        .input-group { margin-bottom: 20px; }
+        .input-group input, .input-group textarea {
+            width: 100%; padding: 15px; border-radius: 10px; border: 1px solid #ddd;
+            font-family: 'Outfit'; font-size: 1rem; background: #fff; outline: none; transition: 0.3s;
+        }
+        .input-group input:focus, .input-group textarea:focus { border-color: var(--brand-orange); box-shadow: 0 0 10px rgba(255,74,0,0.1); }
+        
+        .post-review-btn {
+            width: 100%; background: var(--text-dark); color: #fff; border: none; padding: 15px; border-radius: 50px;
+            font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: 0.3s;
+        }
+        .post-review-btn:hover { background: var(--brand-orange); transform: translateY(-3px); box-shadow: 0 10px 20px rgba(255,74,0,0.2); }
+
+        .reviews-list { flex: 1.5; display: flex; flex-direction: column; gap: 20px; }
+        
+        .empty-reviews {
+            text-align: center; padding: 60px 20px; background: rgba(255,255,255,0.5);
+            border-radius: 20px; border: 2px dashed #ddd; color: var(--text-gray);
+        }
+        .empty-reviews i { font-size: 3rem; margin-bottom: 15px; color: #ccc; }
+        .empty-reviews p { font-size: 1.2rem; }
+
+        .real-review-card {
+            background: #fff; padding: 25px 30px; border-radius: 15px; border-left: 5px solid var(--brand-orange);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.03); animation: slideIn 0.5s ease-out forwards;
+        }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        
+        .r-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .r-name { font-weight: 800; font-size: 1.2rem; color: var(--text-dark); }
+        .r-date { font-size: 0.9rem; color: #999; }
+        .r-stars { color: #FFD700; font-size: 0.9rem; margin-bottom: 10px;}
+        .r-text { color: var(--text-gray); line-height: 1.6; font-size: 1.05rem; }
+
+        /* --- MODAL --- */
+        .item-modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); backdrop-filter: blur(10px); z-index: 10001; opacity: 0; pointer-events: none; transition: 0.4s ease; }
+        .item-modal-overlay.active { opacity: 1; pointer-events: all; }
+        .item-modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -45%) scale(0.9); width: 90%; max-width: 800px; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(30px); border-radius: 30px; box-shadow: 0 30px 60px rgba(0,0,0,0.2); z-index: 10002; display: flex; overflow: hidden; opacity: 0; pointer-events: none; transition: 0.5s cubic-bezier(0.165, 0.84, 0.44, 1); border: 1px solid rgba(255,255,255,0.8); }
+        .item-modal.active { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: all; }
+        .modal-img { flex: 1; min-height: 400px; }
+        .modal-img img { width: 100%; height: 100%; object-fit: cover; }
+        .modal-content { flex: 1.2; padding: 50px 40px; display: flex; flex-direction: column; justify-content: center; position: relative; }
+        .close-modal { position: absolute; top: 20px; right: 30px; background: none; border: none; font-size: 1.5rem; color: #aaa; cursor: pointer; transition: 0.3s; }
+        .close-modal:hover { color: var(--brand-orange); transform: rotate(90deg); }
+        .m-cat { text-transform: uppercase; font-size: 0.9rem; letter-spacing: 2px; color: var(--brand-orange); font-weight: 800; margin-bottom: 10px; }
+        .m-title { font-family: 'Playfair Display', serif; font-size: 2.5rem; color: var(--text-dark); line-height: 1.1; margin-bottom: 20px; }
+        .m-desc { font-size: 1.1rem; color: var(--text-gray); line-height: 1.6; margin-bottom: 30px; }
+        .m-meta { display: flex; gap: 30px; margin-bottom: 30px; }
+        .m-meta-item { display: flex; flex-direction: column; gap: 5px; }
+        .m-meta-val { font-size: 1.2rem; font-weight: 800; color: var(--text-dark); }
+        .m-meta-label { font-size: 0.85rem; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+        .m-price { font-size: 2rem; font-weight: 800; color: var(--brand-orange); }
+
+        /* --- FOOTER & MAP --- */
+        footer { background: var(--text-dark); color: #fff; padding: 80px 5vw 40px 5vw; position: relative; z-index: 1;}
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 50px; margin-bottom: 50px; }
+        .footer-col h3 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 25px; color: var(--brand-orange); }
+        .footer-col p { font-size: 1.05rem; color: #aaa; line-height: 1.8; margin-bottom: 15px; }
+        .footer-col a { color: #fff; text-decoration: none; display: block; margin-bottom: 15px; font-size: 1.05rem; transition: 0.3s; }
+        .footer-col a:hover { color: var(--brand-orange); padding-left: 10px; }
+        
+        /* Map specific styles */
+        .footer-map-container { width: 100%; height: 200px; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+        .footer-map-container iframe { width: 100%; height: 100%; border: none; }
+    </style>
+</head>
+<body>
+
+    <div class="bubble-container">
+        <div class="bubble bubble-1"></div>
+        <div class="bubble bubble-2"></div>
+        <div class="bubble bubble-3"></div>
+        <div class="bubble bubble-4"></div>
+    </div>
+
+    <header>
+        <div class="brand">NAMMA KADAI</div>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About Space</a></li>
+            <li><a href="#booking-overview">Services</a></li>
+            <li>
+                <a href="#products">Our Menu <i class="fas fa-chevron-down" style="font-size: 0.8rem;"></i></a>
+                <div class="dropdown-menu">
+                    <a href="#cat-brews">Signature Brews</a>
+                    <a href="#cat-crunchy">Crunchy Bites</a>
+                    <a href="#cat-street">Street Delicacies</a>
+                    <a href="#cat-sweets">Sweet Indulgences</a>
+                </div>
+            </li>
+            <li>
+                <a href="#booking-overview">Bookings <i class="fas fa-chevron-down" style="font-size: 0.8rem;"></i></a>
+                <div class="dropdown-menu">
+                    <a href="bookings.html"><i class="fas fa-utensils"></i> Pre-bookings & Takeaway</a>
+                    <a href="bookings.html"><i class="fas fa-chair"></i> Seat Bookings</a>
+                    <a href="bookings.html"><i class="fas fa-motorcycle"></i> Home Delivery</a>
+                </div>
+            </li>
+        </ul>
+        <button class="book-btn" onclick="window.location.href='bookings.html'">
+            Book & Order <i class="fas fa-arrow-right"></i>
+        </button>
+    </header>
+
+    <section class="hero" id="home">
+        <h1 class="hero-title gsap-hero">The Essence of <br><span class="italic">Pure Flavors.</span></h1>
+        <p class="hero-sub gsap-hero">Immerse yourself in our grand cafeteria. From authentic generational coffee to vibrant modern street delicacies, every dish is an orchestration of taste.</p>
+    </section>
+
+    <div class="marquee-wrapper">
+        <div class="marquee-content">
+            <span>TASTE THE STREETS</span> <span>•</span>
+            <span>EXPERIENCE THE CRUNCH</span> <span>•</span>
+            <span>SIP THE MAGIC</span> <span>•</span>
+            <span>SWEET INDULGENCES</span> <span>•</span>
+            <span>TASTE THE STREETS</span> <span>•</span>
+            <span>EXPERIENCE THE CRUNCH</span> <span>•</span>
+            <span>SIP THE MAGIC</span> <span>•</span>
+            <span>SWEET INDULGENCES</span> <span>•</span>
+        </div>
+    </div>
+
+    <section class="about-section" id="about">
+        <div class="about-text gsap-hero">
+            <h2>The Grand Ambiance</h2>
+            <p>Namma Kadai isn't just about food; it's an emotion. Our spacious cafeteria is designed to provide a luxurious, comfortable, and vibrant atmosphere for you to create memories.</p>
+            <p>We blend tradition with an ultra-premium dining experience, offering cutting-edge seat bookings and lightning-fast home deliveries.</p>
+        </div>
+        <div class="about-img gsap-hero">
+            <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1000&q=80" alt="Ambiance">
+        </div>
+    </section>
+
+    <section class="bookings-overview" id="booking-overview">
+        <h2 class="section-title-center gsap-hero">Premium Booking Portals</h2>
+        <div class="booking-cards">
+            <a href="bookings.html" class="booking-card gsap-hero">
+                <i class="fas fa-concierge-bell b-icon"></i>
+                <div class="b-title">Pre-Order Portal</div>
+                <div class="b-desc">Order your food before you arrive. Walk in, pick it up, or have it served instantly. Avoid the queue completely.</div>
+                <div class="b-action">Book Now <i class="fas fa-arrow-right"></i></div>
+            </a>
+            <a href="bookings.html" class="booking-card gsap-hero">
+                <i class="fas fa-chair b-icon"></i>
+                <div class="b-title">Seat Bookings</div>
+                <div class="b-desc">Reserve your favorite spot in our grand cafeteria. Perfect for family dinners, meetings, or casual hangouts.</div>
+                <div class="b-action">Reserve Seat <i class="fas fa-arrow-right"></i></div>
+            </a>
+            <a href="bookings.html" class="booking-card gsap-hero">
+                <i class="fas fa-motorcycle b-icon"></i>
+                <div class="b-title">Home Delivery</div>
+                <div class="b-desc">Craving our flavors at home? Get our authentic street bites and signature brews delivered blazing fast to your door.</div>
+                <div class="b-action">Order Now <i class="fas fa-arrow-right"></i></div>
+            </a>
+        </div>
+    </section>
+
+    <main class="menu-container" id="products">
+        <h2 class="main-menu-title gsap-hero">Our Culinary Collection</h2>
+        <div id="menu-root">
+            </div>
+    </main>
+
+    <section class="reviews-section" id="reviews">
+        <h2 class="section-title-center gsap-hero">Guest Experiences</h2>
+        <div class="reviews-container">
+            <div class="review-form-box gsap-hero">
+                <h3>Share your thoughts</h3>
+                <div class="input-group">
+                    <input type="text" id="reviewer-name" placeholder="Your Name" required>
+                </div>
+                <div class="input-group">
+                    <textarea id="reviewer-text" rows="4" placeholder="Tell us about your experience..." required></textarea>
+                </div>
+                <button class="post-review-btn" onclick="submitReview()">Post Review</button>
+            </div>
+            
+            <div class="reviews-list gsap-hero" id="reviews-list">
+                <div class="empty-reviews" id="empty-reviews">
+                    <i class="far fa-comment-dots"></i>
+                    <p>No reviews yet. Be the first to review Namma Kadai!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h3>NAMMA KADAI</h3>
+                <p>The ultimate destination for premium brews, crunchy bites, and authentic street delicacies.</p>
+            </div>
+            <div class="footer-col">
+                <h3>Quick Links</h3>
+                <a href="#home">Home Overview</a>
+                <a href="#booking-overview">Our Services</a>
+                <a href="#products">Digital Catalog</a>
+            </div>
+            <div class="footer-col">
+                <h3>Contact</h3>
+                <p><i class="fas fa-map-marker-alt"></i> Food Street, Vickramasingapuram</p>
+                <p><i class="fas fa-phone"></i> +91 8667873189</p>
+            </div>
+            <div class="footer-col">
+                <h3>Locate Us</h3>
+                <div class="footer-map-container">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d63757.30820552813!2d77.29800224304198!3d8.715176680024767!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b0431a1707b4ab9%3A0x7c6162cf9c6c76cd!2sNamma%20kadai!5e1!3m2!1sen!2sin!4v1778154871337!5m2!1sen!2sin" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div class="item-modal-overlay" id="item-modal-overlay" onclick="closeDetails()"></div>
+    <div class="item-modal" id="item-modal">
+        <div class="modal-img">
+            <img src="" id="m-image" alt="Item Image">
+        </div>
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeDetails()"><i class="fas fa-times"></i></button>
+            <div class="m-cat" id="m-category">Category</div>
+            <h2 class="m-title" id="m-name">Item Name</h2>
+            <p class="m-desc" id="m-desc">Description goes here.</p>
+            
+            <div class="m-meta">
+                <div class="m-meta-item">
+                    <span class="m-meta-val"><i class="far fa-clock" style="color:var(--brand-orange)"></i> 10-15 Min</span>
+                    <span class="m-meta-label">Prep Time</span>
+                </div>
+                <div class="m-meta-item">
+                    <span class="m-meta-val"><i class="fas fa-fire" style="color:var(--brand-orange)"></i> Fresh</span>
+                    <span class="m-meta-label">Served</span>
+                </div>
+            </div>
+            
+            <div class="m-price" id="m-price">₹0</div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // 🔴 PASTE FIREBASE CONFIG HERE 🔴
+            const firebaseConfig = {
+                apiKey: "AIzaSyDyKRrmg_IOwWz3HA5OC5i3B6SuQjRIJzA",
+                authDomain: "nammakadai-b34ba.firebaseapp.com",
+                databaseURL: "https://nammakadai-b34ba-default-rtdb.firebaseio.com",
+                projectId: "nammakadai-b34ba",
+                storageBucket: "nammakadai-b34ba.firebasestorage.app",
+                messagingSenderId: "489470177133",
+                appId: "1:489470177133:web:3af68651e4ec5d6a0a7464"
+            };
+            firebase.initializeApp(firebaseConfig);
+            const db = firebase.database();
+
+            // ==========================================
+            // 1. DYNAMIC DATA FETCH & RENDER FROM FIREBASE
+            // ==========================================
+            db.ref('menu').on('value', (snapshot) => {
+                const data = snapshot.val();
+                if(!data) return;
+                const menuRoot = document.getElementById('menu-root');
+                let html = '';
+                let count = 0;
+
+                // Force specific order so design stays consistent
+                const order = ["cat-brews", "cat-crunchy", "cat-street", "cat-sweets"];
+
+                order.forEach((catKey) => {
+                    if(!data[catKey]) return;
+                    const cat = data[catKey];
+                    const isReverse = count % 2 !== 0 ? 'reverse' : ''; 
+                    count++;
+                    
+                    html += `
+                        <div class="category-row ${isReverse}" id="${catKey}">
+                            <div class="cat-image-side gsap-reveal">
+                                <h2>${cat.categoryName}</h2>
+                                <img src="${cat.catImage}" alt="${cat.categoryName}">
+                                <div class="cat-order-wrapper">
+                                    <button class="cat-order-btn" onclick="window.location.href='bookings.html'">
+                                        Order Now <i class="fas fa-shopping-cart"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="cat-items-side gsap-reveal">
+                    `;
+
+                    if(cat.items) {
+                        for(let itemKey in cat.items) {
+                            const item = cat.items[itemKey];
+                            html += `
+                                <div class="food-row">
+                                    <div class="plate-wrapper">
+                                        <img src="${item.img}" alt="${item.name}" loading="lazy">
+                                    </div>
+                                    <div class="food-details">
+                                        <div class="food-name">${item.name}</div>
+                                        <div class="food-price-add">
+                                            <div class="food-price">₹${item.price}</div>
+                                            <button class="info-action" onclick="showDetails('${item.name}', ${item.price}, '${item.img}', '${cat.categoryName}')">
+                                                <i class="fas fa-info"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    }
+                    html += `</div></div>`;
+                });
+                
+                menuRoot.innerHTML = html;
+                // Re-trigger scroll animations after rendering
+                ScrollTrigger.refresh();
+            });
+
+            // ==========================================
+            // 2. ITEM DETAILS MODAL LOGIC
+            // ==========================================
+            const modal = document.getElementById('item-modal');
+            const overlay = document.getElementById('item-modal-overlay');
+
+            window.showDetails = function(name, price, imgUrl, category) {
+                document.getElementById('m-name').innerText = name;
+                document.getElementById('m-price').innerText = `₹${price}`;
+                document.getElementById('m-image').src = imgUrl;
+                document.getElementById('m-category').innerText = category;
+                document.getElementById('m-desc').innerText = `Experience the authentic taste of our signature ${name}. Prepared fresh with premium ingredients, offering a perfect blend of flavors that represents the true essence of Namma Kadai.`;
+
+                overlay.classList.add('active');
+                modal.classList.add('active');
+            }
+
+            window.closeDetails = function() {
+                overlay.classList.remove('active');
+                modal.classList.remove('active');
+            }
+
+            // ==========================================
+            // 3. LIVE REVIEWS ENGINE (LOCAL STORAGE)
+            // ==========================================
+            const reviewsList = document.getElementById('reviews-list');
+            const emptyReviews = document.getElementById('empty-reviews');
+            const nameInput = document.getElementById('reviewer-name');
+            const textInput = document.getElementById('reviewer-text');
+
+            function loadReviews() {
+                const storedReviews = JSON.parse(localStorage.getItem('nammaKadaiReviews')) || [];
+                if(storedReviews.length > 0) {
+                    emptyReviews.style.display = 'none';
+                    let reviewsHTML = '';
+                    storedReviews.forEach(r => {
+                        reviewsHTML += `
+                            <div class="real-review-card">
+                                <div class="r-header">
+                                    <div class="r-name">${r.name}</div>
+                                    <div class="r-date">Just now</div>
+                                </div>
+                                <div class="r-stars">
+                                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                                </div>
+                                <div class="r-text">"${r.text}"</div>
+                            </div>
+                        `;
+                    });
+                    reviewsList.innerHTML = reviewsHTML;
+                }
+            }
+            loadReviews();
+
+            window.submitReview = function() {
+                const name = nameInput.value.trim();
+                const text = textInput.value.trim();
+                
+                if(name === '' || text === '') {
+                    alert("Please enter both your name and review before posting!");
+                    return;
+                }
+
+                emptyReviews.style.display = 'none';
+
+                const newReview = document.createElement('div');
+                newReview.className = 'real-review-card';
+                newReview.innerHTML = `
+                    <div class="r-header">
+                        <div class="r-name">${name}</div>
+                        <div class="r-date">Just now</div>
+                    </div>
+                    <div class="r-stars">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                    <div class="r-text">"${text}"</div>
+                `;
+
+                reviewsList.prepend(newReview);
+
+                const storedReviews = JSON.parse(localStorage.getItem('nammaKadaiReviews')) || [];
+                storedReviews.unshift({ name, text });
+                localStorage.setItem('nammaKadaiReviews', JSON.stringify(storedReviews));
+
+                nameInput.value = '';
+                textInput.value = '';
+            }
+
+            // ==========================================
+            // 4. GSAP ANIMATIONS
+            // ==========================================
+            setTimeout(() => {
+                gsap.registerPlugin(ScrollTrigger);
+                
+                gsap.fromTo(".gsap-hero", 
+                    { y: 60, opacity: 0 }, 
+                    { y: 0, opacity: 1, duration: 1, stagger: 0.1, ease: "power3.out" }
+                );
+
+                gsap.utils.toArray('.category-row').forEach(row => {
+                    gsap.fromTo(row.querySelectorAll('.gsap-reveal'), 
+                        { y: 50, opacity: 0 },
+                        { 
+                            y: 0, opacity: 1, duration: 0.8, stagger: 0.05, ease: "power2.out",
+                            scrollTrigger: { trigger: row, start: "top 90%", toggleActions: "play none none none" }
+                        }
+                    );
+                });
+
+                window.addEventListener('load', () => ScrollTrigger.refresh());
+            }, 100);
+        });
+    </script>
+</body>
+</html>
